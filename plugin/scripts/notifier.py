@@ -196,7 +196,7 @@ def build_webhook_request(
     path = (parsed.path or "").lower()
 
     headers: dict[str, str] = {
-        "User-Agent": "suzuku-monitor-agy/1.2.0",
+        "User-Agent": "suzuku-monitor-agy/1.3.0",
     }
     if token:
         headers["Authorization"] = f"Bearer {token}"

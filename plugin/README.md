@@ -18,13 +18,15 @@ Google Antigravity (Antigravity CLI を除く) 用のリアルタイム・コン
 1. **サイドパネル / フルページ UI（MCP App）**
    - 現在のコンテキスト量・キャッシュヒット率・同モデル増分・セッション累計を表示
    - **Orchestrator 対応**：Planner / Executor など複数モデルが混在する会話でモデルごとに独立したキャッシュ鮮度・経過タイマーを追跡し、モデル切替やターン境界の再構築を Cache Miss と誤認しません
+   - **Swarm（`/swarm`）監視対応**：`.system_generated/swarm/` を読み取り専用で参照して Coordinator セッションを追跡し、稼働中ワーカー一覧・終了済みワーカー一覧（デフォルト折りたたみ）・Board メッセージ数・ワーカー累計トークンを表示
    - **Compaction 検知**：`CHECKPOINT`（`/compact` 等）を検知し、圧縮前後のトークン目安と再構築待ち状態を表示
    - **セッション表示名同期**：Antigravity 上の自動設定・手動編集タイトルを反映
    - **自動ライブ更新**：2秒間隔（設定変更可）のポーリング＋1秒ごとの放置タイマー更新
    - 推移グラフ（Cache Hit / Uncached / Cache Miss / Compaction / Model Switch）
 
 2. **クロスプラットフォーム デスクトップ通知**
-   - Cache Miss 検知、しきい値超過（注意 / Compact 推奨）、**キャッシュ切れ約1分前アラート**、放置後の再送信時に通知します(値は任意で調整可能)
+   - Cache Miss / キャッシュ切れ検知（約1分前アラート含む）、コンテキスト肥大しきい値到達（注意 / Compact 推奨）、放置後の再送信時に通知します（値は任意で調整可能）
+   - **通知種別の独立トグル**：「キャッシュ切れ・Cache Miss 検知」と「コンテキスト肥大・注意しきい値到達」の通知をそれぞれ独立して ON/OFF できます
    - 対応環境：Linux（`notify-send`）、macOS（`osascript`）、Windows（PowerShell Toast）
 
 3. **スマホ Remote Control 連携（Webhook Push）**
@@ -36,6 +38,7 @@ Google Antigravity (Antigravity CLI を除く) 用のリアルタイム・コン
 
 - 読み取り元（すべて読み取り専用）：
   - `~/.gemini/antigravity/brain/<conversationId>/.system_generated/logs/transcript.jsonl`
+  - `~/.gemini/antigravity/brain/<conversationId>/.system_generated/swarm/*`（Swarm 監視時）
   - `~/.gemini/antigravity/conversation_summaries.db`（SQLite `mode=ro`）
   - `~/.gemini/antigravity/annotations/<conversationId>.pbtxt`
 - 設定と状態の保存先：`${PLUGIN_DATA}`（`settings.json` / `active-session.json` / `notify-state.json` / `hook-state.json`）

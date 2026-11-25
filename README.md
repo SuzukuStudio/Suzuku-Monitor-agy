@@ -3,7 +3,7 @@
 Google Antigravity (Antigravity CLIを除く) 向けのリアルタイム・コンテキスト使用量 & プロンプトキャッシュ監視プラグインです。
 **モデルの利用枠やコンテキストを消費せず（デフォルト 0 トークン）**、ローカルに保存されている会話ログから実測トークン数とキャッシュ鮮度を読み取って可視化・通知します。
 
-> **注意**: 本プラグインは個人による**非公式のサンプルプラグイン**です。Antigravity がローカルに出力する内部ファイル（`transcript.jsonl` / `conversation_summaries.db` / `annotations/*.pbtxt`）を**読み取り専用**で参照しているため、将来の Antigravity アップデートによる内部仕様変更で動作しなくなる場合があります。あらかじめご了承ください。
+> **注意**: 本プラグインは個人による**非公式のサンプルプラグイン**です。Antigravity がローカルに出力する内部ファイル（`transcript.jsonl` / `.system_generated/swarm/` / `conversation_summaries.db` / `annotations/*.pbtxt`）を**読み取り専用**で参照しているため、将来の Antigravity アップデートによる内部仕様変更で動作しなくなる場合があります。あらかじめご了承ください。
 
 ---
 
@@ -11,14 +11,16 @@ Google Antigravity (Antigravity CLIを除く) 向けのリアルタイム・コ�
 
 1. **サイドパネル / フルページ UI（MCP App）**
    - 現在のコンテキスト使用量、キャッシュヒット（Cache Hit） / 新規入力（Uncached）、同モデル増分、セッション累計を表示
-   - **Orchestrator 対応**：複数モデルが混在する会話でモデルごとに独立したキャッシュ鮮度・経過タイマーを追跡し、モデル切替やターン境界の再構築を Cache Miss と誤認しません（トップの放置タイマーは Planner 優先。/swarmは**未検証**）
+   - **Orchestrator 対応**：複数モデルが混在する会話でモデルごとに独立したキャッシュ鮮度・経過タイマーを追跡し、モデル切替やターン境界の再構築を Cache Miss と誤認しません（トップの放置タイマーは Planner 優先）
+   - **Swarm（`/swarm`）監視対応**：`.system_generated/swarm/` を読み取り専用で参照して Coordinator セッションを追跡し、稼働中ワーカー一覧・終了済みワーカー一覧（デフォルト折りたたみ）・Board メッセージ数・ワーカー累計トークンを表示
    - **Compaction 検知**：`CHECKPOINT`（`/compact` 等）を検知し、圧縮前後のサイズと再構築待ち状態を正確に表示
    - **セッション表示名同期**：Antigravity 側の自動タイトル・手動リネーム名をリアルタイムで反映
    - **自動ライブ更新**：2秒間隔（設定変更可）のポーリング＋1秒ごとの放置タイマー更新
    - **推移グラフ**：直近 30 回のモデル呼び出しについて Cache Hit / Uncached / Cache Miss / Compaction / Model Switch を可視化
 
 2. **クロスプラットフォーム・デスクトップ通知**
-   - Cache Miss 検知、しきい値超過（注意 / Compact 推奨。任意で値を変更可能）、**キャッシュ切れ約1分前アラート**、放置後の再送信時に通知
+   - Cache Miss / キャッシュ切れ検知（約1分前アラート含む）およびコンテキスト肥大しきい値到達（注意 / Compact 推奨。任意で値を変更可能）、放置後の再送信時に通知
+   - **通知種別の独立トグル**：「キャッシュ切れ・Cache Miss 検知」と「コンテキスト肥大・注意しきい値到達」の通知をそれぞれ独立して ON/OFF 切り替え可能
    - **Linux**: `notify-send`
    - **macOS**: `osascript`（標準通知センター）
    - **Windows**: PowerShell 経由の Windows Toast 通知

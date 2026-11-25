@@ -605,7 +605,7 @@ class ContextMonitorTests(unittest.TestCase):
                 }
             )
             self.assertEqual(init_resp["result"]["serverInfo"]["name"], "suzuku-monitor")
-            self.assertEqual(init_resp["result"]["serverInfo"]["version"], "1.2.0")
+            self.assertEqual(init_resp["result"]["serverInfo"]["version"], "1.3.0")
 
             proc.stdin.write(json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}) + "\n")
             proc.stdin.flush()

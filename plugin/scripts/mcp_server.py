@@ -301,7 +301,7 @@ class ContextMonitorServer:
                     },
                     "serverInfo": {
                         "name": "suzuku-monitor",
-                        "version": "1.2.0",
+                        "version": "1.3.0",
                     },
                 }
                 return {"jsonrpc": "2.0", "id": req_id, "result": result}

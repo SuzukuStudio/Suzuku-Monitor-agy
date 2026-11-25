@@ -1016,7 +1016,7 @@ function restartPolling(): void {
   }, interval);
 }
 
-const app = new App({ name: 'Suzuku Monitor', version: '1.2.0' }, {});
+const app = new App({ name: 'Suzuku Monitor', version: '1.3.0' }, {});
 
 // Register handlers BEFORE connect() so initial tool payloads are never missed.
 app.ontoolinput = ({ arguments: args }) => {
